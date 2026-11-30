@@ -1886,6 +1886,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/GetPlaceListResponseDto'
 
+  /getChallengeConquestComplete:
+    post:
+      summary:
+        챌린지 정복 완료 화면 데이터(정복자 닉네임, 연결된 저장리스트)를
+        조회한다.
+      operationId: getChallengeConquestComplete
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetChallengeConquestCompleteRequestDto'
+      responses:
+        '200':
+          description: 조회 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetChallengeConquestCompleteResponseDto'
+
   /listSavedPlaceLists:
     post:
       summary: 내가 저장한 PlaceList 목록을 조회한다.
@@ -2965,6 +2985,20 @@ components:
             $ref: '#/components/schemas/UserInterestedThemeDto'
         owner:
           $ref: '#/components/schemas/PlaceListOwnerDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        challengeId:
+          type: string
+          nullable: true
+          description: 이 리스트가 속한 챌린지 ID
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         createdAt:
           $ref: '#/components/schemas/EpochMillisTimestamp'
         updatedAt:
@@ -2976,10 +3010,44 @@ components:
         - placeCount
         - isSaved
         - accessControl
+        - districtFilters
         - themes
         - owner
         - createdAt
         - updatedAt
+
+    GetChallengeConquestCompleteRequestDto:
+      type: object
+      properties:
+        challengeId:
+          type: string
+      required:
+        - challengeId
+
+    GetChallengeConquestCompleteResponseDto:
+      type: object
+      properties:
+        challengeDisplayName:
+          type: string
+          description:
+            홈 카드의 displayName 과 같은 값(브랜드명 단독, 예 올리브영)
+        participantNicknames:
+          type: array
+          description:
+            챌린지 참여 전원의 닉네임(참여 시각 오름차순). 탈퇴 유저 제외.
+          items:
+            type: string
+        placeLists:
+          type: array
+          description:
+            이 챌린지에 연결된 저장리스트(createdAt 오름차순). 삭제·PRIVATE
+            제외.
+          items:
+            $ref: '#/components/schemas/PlaceListDto'
+      required:
+        - challengeDisplayName
+        - participantNicknames
+        - placeLists
 
     PlaceListTypeDto:
       type: string
@@ -4864,8 +4932,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/PlaceListItem'
         - type: object
-          properties:
-            {}
+          properties: {}
             # 여기에 추가 필드들을 나중에 추가할 수 있음
             # searchRelevanceScore:
             #   type: number

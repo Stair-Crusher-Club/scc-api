@@ -4533,6 +4533,20 @@ components:
           description: 저장리스트에 지정된 관심 테마 목록. 지정 안 하면 빈 배열.
           items:
             $ref: '#/components/schemas/AdminUserInterestedThemeDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        challengeId:
+          type: string
+          nullable: true
+          description: 이 리스트가 속한 챌린지 ID
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         accessControl:
           $ref: '#/components/schemas/AdminPlaceListAccessControlDto'
         places:
@@ -4547,6 +4561,7 @@ components:
         - id
         - name
         - themes
+        - districtFilters
         - accessControl
         - places
         - createdAt
@@ -4615,6 +4630,20 @@ components:
             저장리스트에 지정할 관심 테마 목록. 지정 안 하면 빈 배열로 저장.
           items:
             $ref: '#/components/schemas/AdminUserInterestedThemeDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        challengeId:
+          type: string
+          nullable: true
+          description: 이 리스트가 속한 챌린지 ID
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         accessControl:
           $ref: '#/components/schemas/AdminPlaceListAccessControlDto'
         placeIds:
@@ -4652,6 +4681,20 @@ components:
             저장리스트에 지정할 관심 테마 목록. 지정 안 하면 빈 배열로 저장.
           items:
             $ref: '#/components/schemas/AdminUserInterestedThemeDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        challengeId:
+          type: string
+          nullable: true
+          description: 이 리스트가 속한 챌린지 ID
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         accessControl:
           $ref: '#/components/schemas/AdminPlaceListAccessControlDto'
         placeIds:
