@@ -3030,6 +3030,11 @@ components:
           type: string
           description:
             홈 카드의 displayName 과 같은 값(브랜드명 단독, 예 올리브영)
+        bannerImageUrl:
+          type: string
+          nullable: true
+          description:
+            권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
         participantNicknames:
           type: array
           description:

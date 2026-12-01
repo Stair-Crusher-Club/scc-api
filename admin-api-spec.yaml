@@ -2788,6 +2788,11 @@ components:
         상태로 나온다.
       type: object
       properties:
+        bannerImageUrl:
+          type: string
+          nullable: true
+          description:
+            권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
         participantUserIds:
           type: array
           description: 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
