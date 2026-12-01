@@ -2989,10 +2989,9 @@ components:
           type: string
           nullable: true
           description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
-        challengeId:
-          type: string
+        conquerors:
+          $ref: '#/components/schemas/PlaceListConquerorsDto'
           nullable: true
-          description: 이 리스트가 속한 챌린지 ID
         districtFilters:
           type: array
           description:
@@ -3034,20 +3033,55 @@ components:
         participantNicknames:
           type: array
           description:
-            챌린지 참여 전원의 닉네임(참여 시각 오름차순). 탈퇴 유저 제외.
+            정복 완료 화면에 지정된 참여자의 닉네임(지정 순서). 탈퇴·프로필 없는
+            유저 제외.
           items:
             type: string
-        placeLists:
+        cards:
           type: array
           description:
-            이 챌린지에 연결된 저장리스트(createdAt 오름차순). 삭제·PRIVATE
-            제외.
+            권역 카드(저장리스트) 목록. 어드민이 지정한 순서. 삭제·PRIVATE
+            저장리스트의 카드는 제외.
           items:
-            $ref: '#/components/schemas/PlaceListDto'
+            $ref: '#/components/schemas/ChallengeConquestCardDto'
       required:
         - challengeDisplayName
         - participantNicknames
-        - placeLists
+        - cards
+
+    ChallengeConquestCardDto:
+      type: object
+      description: 챌린지 정복 완료 화면의 권역 카드 한 장.
+      properties:
+        title:
+          type: string
+          description: '카드 제목 (예: 올리브영 서울 정복 : 서울 전체)'
+        subtitle:
+          type: string
+          description:
+            '카드 부제 (예: 서울 25개 자치구). 앱이 뒤에 장소 수를 붙인다.'
+        placeList:
+          $ref: '#/components/schemas/PlaceListDto'
+      required:
+        - title
+        - subtitle
+        - placeList
+
+    PlaceListConquerorsDto:
+      type: object
+      description: 저장리스트 상세의 「함께 정복한 사람들」.
+      properties:
+        targetKeyword:
+          type: string
+          description: '안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)'
+        nicknames:
+          type: array
+          description: 정복자 닉네임(저장 순서). 탈퇴·프로필 없는 유저 제외.
+          items:
+            type: string
+      required:
+        - targetKeyword
+        - nicknames
 
     PlaceListTypeDto:
       type: string
@@ -4932,7 +4966,8 @@ components:
       allOf:
         - $ref: '#/components/schemas/PlaceListItem'
         - type: object
-          properties: {}
+          properties:
+            {}
             # 여기에 추가 필드들을 나중에 추가할 수 있음
             # searchRelevanceScore:
             #   type: number

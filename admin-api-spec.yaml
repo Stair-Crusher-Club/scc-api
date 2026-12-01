@@ -2766,6 +2766,9 @@ components:
         welcomePopup:
           $ref: '#/components/schemas/AdminChallengeWelcomePopupDto'
           nullable: true
+        conquestCompletion:
+          $ref: '#/components/schemas/AdminChallengeConquestCompletionDto'
+          nullable: true
       required:
         - id
         - name
@@ -2778,6 +2781,58 @@ components:
         - createdAtMillis
         - updatedAtMillis
         - description
+
+    AdminChallengeConquestCompletionDto:
+      description:
+        정복 완료 화면(권역 카드) 데이터. 지정하지 않으면 정복 완료 화면이 빈
+        상태로 나온다.
+      type: object
+      properties:
+        participantUserIds:
+          type: array
+          description: 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+          items:
+            type: string
+        cards:
+          type: array
+          description: 권역 카드 목록. 배열 순서 = 화면 카드 순서.
+          items:
+            $ref: '#/components/schemas/AdminChallengeConquestCardDto'
+      required:
+        - participantUserIds
+        - cards
+
+    AdminChallengeConquestCardDto:
+      type: object
+      properties:
+        placeListId:
+          type: string
+        title:
+          type: string
+          description: '카드 제목 (예: 올리브영 서울 정복 : 서울 전체)'
+        subtitle:
+          type: string
+          description: '카드 부제 (예: 서울 25개 자치구)'
+      required:
+        - placeListId
+        - title
+        - subtitle
+
+    AdminPlaceListConquerorsDto:
+      description: 저장리스트 상세의 「함께 정복한 사람들」.
+      type: object
+      properties:
+        targetKeyword:
+          type: string
+          description: '안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)'
+        userIds:
+          type: array
+          description: 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+          items:
+            type: string
+      required:
+        - targetKeyword
+        - userIds
 
     AdminChallengeWelcomePopupDto:
       description:
@@ -2890,6 +2945,9 @@ components:
             goal 은 리스트의 장소 수로 서버가 덮어쓴다. conditions 는 무시된다.
         welcomePopup:
           $ref: '#/components/schemas/AdminChallengeWelcomePopupDto'
+          nullable: true
+        conquestCompletion:
+          $ref: '#/components/schemas/AdminChallengeConquestCompletionDto'
           nullable: true
       required:
         - name
@@ -3223,6 +3281,9 @@ components:
             goal 은 리스트의 장소 수로 서버가 덮어쓴다. conditions 는 무시된다.
         welcomePopup:
           $ref: '#/components/schemas/AdminChallengeWelcomePopupDto'
+          nullable: true
+        conquestCompletion:
+          $ref: '#/components/schemas/AdminChallengeConquestCompletionDto'
           nullable: true
       required:
         - name
@@ -4537,10 +4598,9 @@ components:
           type: string
           nullable: true
           description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
-        challengeId:
-          type: string
+        conquerors:
+          $ref: '#/components/schemas/AdminPlaceListConquerorsDto'
           nullable: true
-          description: 이 리스트가 속한 챌린지 ID
         districtFilters:
           type: array
           description:
@@ -4634,10 +4694,9 @@ components:
           type: string
           nullable: true
           description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
-        challengeId:
-          type: string
+        conquerors:
+          $ref: '#/components/schemas/AdminPlaceListConquerorsDto'
           nullable: true
-          description: 이 리스트가 속한 챌린지 ID
         districtFilters:
           type: array
           description:
@@ -4685,10 +4744,9 @@ components:
           type: string
           nullable: true
           description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
-        challengeId:
-          type: string
+        conquerors:
+          $ref: '#/components/schemas/AdminPlaceListConquerorsDto'
           nullable: true
-          description: 이 리스트가 속한 챌린지 ID
         districtFilters:
           type: array
           description:
