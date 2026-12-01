@@ -4165,6 +4165,9 @@ components:
             상세로 이동한다.
           items:
             $ref: '#/components/schemas/PlaceListNameChipDto'
+        customMarkerIcon:
+          $ref: '#/components/schemas/CustomMarkerIconDto'
+          nullable: true
 
       required:
         - place
@@ -4172,6 +4175,25 @@ components:
         - hasBuildingAccessibility
         - hasPlaceAccessibility
         - isAccessibilityRegistrable
+
+    CustomMarkerIconDto:
+      description: >-
+        장소 단위 지도 마커 아이콘(예: 올리브영 브랜드 핀). 이 장소가 마커가
+        지정된 정복 대상 장소 목록에 속하면 그 목록의 마커가 내려온다(여럿이면
+        가장 최근 목록). 값은 SVG 원문 문자열이며 앱이 그대로 네이티브 마커
+        렌더러에 넘긴다 (원격 URL 미지원). 없으면 null 이고 기본 카테고리 마커를
+        쓴다.
+      type: object
+      properties:
+        defaultSvg:
+          type: string
+        focusedSvg:
+          type: string
+          nullable: true
+          description:
+            선택(포커스) 상태 마커. null 이면 defaultSvg 를 그대로 쓴다.
+      required:
+        - defaultSvg
 
     VendorPlaceIdDto:
       type: object
