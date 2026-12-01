@@ -1199,6 +1199,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminCreateImageUploadUrlsResponseDTO'
 
+  /image-upload-urls-v2:
+    post:
+      summary:
+        이미지 업로드용 presigned POST 폼을 받아 온다. S3 가
+        크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다.
+        클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을
+        마지막 필드로 `url` 에 POST 한다.
+      operationId: adminCreateImageUploadUrlsV2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateImageUploadUrlsRequestDTO'
+      responses:
+        '200':
+          description: 이미지 업로드용 presigned POST 폼을 내려준다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCreateImageUploadUrlsV2ResponseDTO'
+
   /notifications/sendPush:
     post:
       summary: 유저들에게 push notification을 보낸다.
@@ -3884,6 +3906,40 @@ components:
           $ref: '#/components/schemas/EpochMillisTimestamp'
       required:
         - url
+        - expireAt
+
+    AdminCreateImageUploadUrlsV2ResponseDTO:
+      type: object
+      properties:
+        forms:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminImageUploadFormDTO'
+      required:
+        - forms
+
+    AdminImageUploadFormDTO:
+      type: object
+      description: S3 presigned POST 폼.
+      properties:
+        url:
+          type: string
+          description: 폼을 POST 할 주소(버킷 엔드포인트).
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+          description:
+            multipart 폼 필드. 전부 넣고 파일 필드(`file`)를 마지막에 둔다.
+        imageUrl:
+          type: string
+          description: 업로드가 끝나면 이미지가 위치할 URL.
+        expireAt:
+          $ref: '#/components/schemas/EpochMillisTimestamp'
+      required:
+        - url
+        - fields
+        - imageUrl
         - expireAt
 
     AdminSearchPlacePresetDTO:
