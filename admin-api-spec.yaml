@@ -2788,6 +2788,12 @@ components:
         상태로 나온다.
       type: object
       properties:
+        homeCardImageUrl:
+          type: string
+          nullable: true
+          description:
+            정복 완료 상태의 홈 카드 통이미지 URL. 없으면 앱이 기존 텍스트
+            카드를 보여준다.
         bannerImageUrl:
           type: string
           nullable: true
@@ -2827,16 +2833,12 @@ components:
       description: 저장리스트 상세의 「함께 정복한 사람들」.
       type: object
       properties:
-        targetKeyword:
-          type: string
-          description: '안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)'
         userIds:
           type: array
           description: 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
           items:
             type: string
       required:
-        - targetKeyword
         - userIds
 
     AdminChallengeWelcomePopupDto:

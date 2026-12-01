@@ -3076,16 +3076,12 @@ components:
       type: object
       description: 저장리스트 상세의 「함께 정복한 사람들」.
       properties:
-        targetKeyword:
-          type: string
-          description: '안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)'
         nicknames:
           type: array
           description: 정복자 닉네임(저장 순서). 탈퇴·프로필 없는 유저 제외.
           items:
             type: string
       required:
-        - targetKeyword
         - nicknames
 
     PlaceListTypeDto:
@@ -6458,6 +6454,12 @@ components:
           description:
             요청의 currentLocation 반경 안에 이 목록의 미정복 장소가 남아
             있는지. 홈 툴팁 노출 조건. currentLocation 이 없으면 false.
+        completedCardImageUrl:
+          type: string
+          nullable: true
+          description:
+            정복 완료 상태의 홈 카드 통이미지 URL. 있으면 완료 상태에서 이
+            이미지를 카드로 보여준다. 없으면 기존 텍스트 카드.
       required:
         - challengeId
         - displayName
