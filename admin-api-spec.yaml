@@ -2766,6 +2766,9 @@ components:
         welcomePopup:
           $ref: '#/components/schemas/AdminChallengeWelcomePopupDto'
           nullable: true
+        conquestCompletion:
+          $ref: '#/components/schemas/AdminChallengeConquestCompletionDto'
+          nullable: true
       required:
         - id
         - name
@@ -2778,6 +2781,65 @@ components:
         - createdAtMillis
         - updatedAtMillis
         - description
+
+    AdminChallengeConquestCompletionDto:
+      description:
+        정복 완료 화면(권역 카드) 데이터. 지정하지 않으면 정복 완료 화면이 빈
+        상태로 나온다.
+      type: object
+      properties:
+        homeCardImageUrl:
+          type: string
+          nullable: true
+          description:
+            정복 완료 상태의 홈 카드 통이미지 URL. 없으면 앱이 기존 텍스트
+            카드를 보여준다.
+        bannerImageUrl:
+          type: string
+          nullable: true
+          description:
+            권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
+        participantUserIds:
+          type: array
+          description: 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+          items:
+            type: string
+        cards:
+          type: array
+          description: 권역 카드 목록. 배열 순서 = 화면 카드 순서.
+          items:
+            $ref: '#/components/schemas/AdminChallengeConquestCardDto'
+      required:
+        - participantUserIds
+        - cards
+
+    AdminChallengeConquestCardDto:
+      type: object
+      properties:
+        placeListId:
+          type: string
+        title:
+          type: string
+          description: '카드 제목 (예: 올리브영 서울 정복 : 서울 전체)'
+        subtitle:
+          type: string
+          description: '카드 부제 (예: 서울 25개 자치구)'
+      required:
+        - placeListId
+        - title
+        - subtitle
+
+    AdminPlaceListConquerorsDto:
+      description: 저장리스트 상세의 「함께 정복한 사람들」.
+      type: object
+      properties:
+        userIds:
+          type: array
+          description: 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+          items:
+            type: string
+      required:
+        - userIds
 
     AdminChallengeWelcomePopupDto:
       description:
@@ -2890,6 +2952,9 @@ components:
             goal 은 리스트의 장소 수로 서버가 덮어쓴다. conditions 는 무시된다.
         welcomePopup:
           $ref: '#/components/schemas/AdminChallengeWelcomePopupDto'
+          nullable: true
+        conquestCompletion:
+          $ref: '#/components/schemas/AdminChallengeConquestCompletionDto'
           nullable: true
       required:
         - name
@@ -3223,6 +3288,9 @@ components:
             goal 은 리스트의 장소 수로 서버가 덮어쓴다. conditions 는 무시된다.
         welcomePopup:
           $ref: '#/components/schemas/AdminChallengeWelcomePopupDto'
+          nullable: true
+        conquestCompletion:
+          $ref: '#/components/schemas/AdminChallengeConquestCompletionDto'
           nullable: true
       required:
         - name
@@ -4533,6 +4601,19 @@ components:
           description: 저장리스트에 지정된 관심 테마 목록. 지정 안 하면 빈 배열.
           items:
             $ref: '#/components/schemas/AdminUserInterestedThemeDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        conquerors:
+          $ref: '#/components/schemas/AdminPlaceListConquerorsDto'
+          nullable: true
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         accessControl:
           $ref: '#/components/schemas/AdminPlaceListAccessControlDto'
         places:
@@ -4547,6 +4628,7 @@ components:
         - id
         - name
         - themes
+        - districtFilters
         - accessControl
         - places
         - createdAt
@@ -4615,6 +4697,19 @@ components:
             저장리스트에 지정할 관심 테마 목록. 지정 안 하면 빈 배열로 저장.
           items:
             $ref: '#/components/schemas/AdminUserInterestedThemeDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        conquerors:
+          $ref: '#/components/schemas/AdminPlaceListConquerorsDto'
+          nullable: true
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         accessControl:
           $ref: '#/components/schemas/AdminPlaceListAccessControlDto'
         placeIds:
@@ -4652,6 +4747,19 @@ components:
             저장리스트에 지정할 관심 테마 목록. 지정 안 하면 빈 배열로 저장.
           items:
             $ref: '#/components/schemas/AdminUserInterestedThemeDto'
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+        conquerors:
+          $ref: '#/components/schemas/AdminPlaceListConquerorsDto'
+          nullable: true
+        districtFilters:
+          type: array
+          description:
+            '지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.'
+          items:
+            type: string
         accessControl:
           $ref: '#/components/schemas/AdminPlaceListAccessControlDto'
         placeIds:
