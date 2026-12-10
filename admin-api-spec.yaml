@@ -3748,6 +3748,7 @@ components:
       enum:
         - MAIN
         - STRIP
+        - QUICK_ACTION # 홈 quick action 카드 (getHomeScreenData quickAction.cards)
 
     AdminListHomePopupsResponseDTO:
       type: object
@@ -4466,6 +4467,7 @@ components:
         - CAFE
         - HOSPITAL
         - PHARMACY
+        - CINEMA # 영화관
 
     AdminPlaceListNameChipDto:
       type: object
@@ -5611,6 +5613,216 @@ components:
         - bbucleRoadUrl
         - thumbnailImageUrl
 
+    AdminCinemaAccessibilityDto:
+      type: object
+      description:
+        영화관 접근성 상세 정보 (어드민용). api-spec CinemaAccessibilityDto 와
+        같은 구조 — 서버 저장소(JSONB) 원본과 1:1.
+      properties:
+        floorText:
+          type: string
+          description: '영화관 층 표기 (예: 6~7층). 카드 부제·상세 상단 부제.'
+        summaryLines:
+          type: array
+          description: 상세 상단 '접근성 요약' 불릿
+          items:
+            type: string
+        heroImages:
+          type: array
+          description: 상세 상단 가로 사진 캐러셀
+          items:
+            $ref: '#/components/schemas/AdminCinemaImageDto'
+        ticketingUrl:
+          type: string
+          nullable: true
+          description: "'가게정보 > CGV 예매하러 가기' 링크"
+        cardTags:
+          type: array
+          description: 목록 카드 태그
+          items:
+            type: string
+        sections:
+          type: array
+          description: 탭별 본문 섹션. 같은 tab 안에서는 배열 순서대로 그린다.
+          items:
+            $ref: '#/components/schemas/AdminCinemaSectionDto'
+        tabSummaries:
+          type: array
+          description: 홈 탭의 파트별 요약 카드
+          items:
+            $ref: '#/components/schemas/AdminCinemaTabSummaryDto'
+        screens:
+          type: array
+          description: 상영관별 휠체어석
+          items:
+            $ref: '#/components/schemas/AdminCinemaScreenDto'
+        crushers:
+          type: array
+          description: 정복자 탭 닉네임 목록
+          items:
+            type: string
+      required:
+        - floorText
+        - summaryLines
+        - heroImages
+        - cardTags
+        - sections
+        - tabSummaries
+        - screens
+        - crushers
+
+    AdminCinemaImageDto:
+      type: object
+      properties:
+        url:
+          type: string
+        caption:
+          type: string
+          nullable: true
+      required:
+        - url
+
+    AdminCinemaTabDto:
+      type: string
+      description: 영화관 상세 탭 (홈·정복자 탭은 데이터 구분이 없어 제외)
+      enum:
+        - ARRIVAL # 도착
+        - TICKETING # 매표·팝콘
+        - SCREEN # 상영관
+        - RESTROOM # 화장실
+
+    AdminCinemaSectionDto:
+      type: object
+      properties:
+        tab:
+          $ref: '#/components/schemas/AdminCinemaTabDto'
+        title:
+          type: string
+        updatedDate:
+          type: string
+          nullable: true
+          description: 정보 갱신일 (yyyy-MM-dd)
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCinemaImageDto'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCinemaRowDto'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCinemaNoteDto'
+      required:
+        - tab
+        - title
+        - images
+        - rows
+        - notes
+
+    AdminCinemaRowDto:
+      type: object
+      description: 키-값 한 줄
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+      required:
+        - label
+        - value
+
+    AdminCinemaNoteDto:
+      type: object
+      description: 회색 박스 메모 (작성자·날짜)
+      properties:
+        text:
+          type: string
+        author:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+          description: yyyy-MM-dd
+      required:
+        - text
+
+    AdminCinemaTabSummaryDto:
+      type: object
+      description: 홈 탭의 파트별 요약 카드. 'OO 정보 더보기' 는 tab 으로 이동.
+      properties:
+        tab:
+          $ref: '#/components/schemas/AdminCinemaTabDto'
+        updatedDate:
+          type: string
+          nullable: true
+          description: yyyy-MM-dd
+        imageUrl:
+          type: string
+          nullable: true
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCinemaRowDto'
+      required:
+        - tab
+        - rows
+
+    AdminCinemaScreenDto:
+      type: object
+      description: 상영관 하나의 휠체어석 정보
+      properties:
+        name:
+          type: string
+          description: '상영관 이름 (예: 1관)'
+        floor:
+          type: string
+          nullable: true
+          description: '상영관 층 (예: 6층)'
+        seatPosition:
+          $ref: '#/components/schemas/AdminCinemaSeatPositionDto'
+        seatText:
+          type: string
+          description: '휠체어석 위치 설명 원문 (예: 맨 뒷줄 H열)'
+        seatCount:
+          type: integer
+          format: int32
+          nullable: true
+          description: 총 좌석 수
+        images:
+          type: array
+          description: 좌석 배치도 / 휠체어석 시야 사진
+          items:
+            $ref: '#/components/schemas/AdminCinemaImageDto'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCinemaNoteDto'
+        updatedDate:
+          type: string
+          nullable: true
+          description: yyyy-MM-dd
+      required:
+        - name
+        - seatPosition
+        - seatText
+        - images
+        - notes
+
+    AdminCinemaSeatPositionDto:
+      type: string
+      description: 상영관 휠체어석 위치
+      enum:
+        - FRONTMOST # 맨 앞줄
+        - FRONT # 앞쪽
+        - MIDDLE # 중간
+        - BACK # 뒤쪽
+        - BACKMOST # 맨 뒷줄
+        - NONE # 휠체어석 없음
+        - UNKNOWN # 미확인
+
     AdminPlaceSpecialAccessibilityDto:
       type: object
       description: 장소 특수 접근성 정보 (어드민용)
@@ -5625,8 +5837,13 @@ components:
           type: string
           enum:
             - BBUCLE_ROAD
+            - CINEMA
         bbucleRoadData:
           $ref: '#/components/schemas/AdminPlaceSpecialAccessibilityBbucleRoadDataDto'
+        cinemaData:
+          $ref: '#/components/schemas/AdminCinemaAccessibilityDto'
+          nullable: true
+          description: accessibilityType == CINEMA 일 때만 채워진다.
         createdAt:
           $ref: '#/components/schemas/EpochMillisTimestamp'
         updatedAt:
@@ -5641,7 +5858,9 @@ components:
 
     CreatePlaceSpecialAccessibilityRequestDto:
       type: object
-      description: 장소 특수 접근성 생성 요청
+      description: |
+        장소 특수 접근성 생성 요청. accessibilityType 에 해당하는 데이터 필드가 필수다
+        (BBUCLE_ROAD → bbucleRoadData, CINEMA → cinemaData). 없으면 400.
       properties:
         placeId:
           type: string
@@ -5649,19 +5868,28 @@ components:
           type: string
           enum:
             - BBUCLE_ROAD
+            - CINEMA
         bbucleRoadData:
           $ref: '#/components/schemas/AdminPlaceSpecialAccessibilityBbucleRoadDataDto'
+        cinemaData:
+          $ref: '#/components/schemas/AdminCinemaAccessibilityDto'
+          nullable: true
+          description: accessibilityType == CINEMA 일 때만 채워진다.
       required:
         - placeId
         - accessibilityType
-        - bbucleRoadData
 
     UpdatePlaceSpecialAccessibilityRequestDto:
       type: object
-      description: 장소 특수 접근성 수정 요청
+      description: |
+        장소 특수 접근성 수정 요청. accessibilityType 은 바꿀 수 없으며, 그 타입에 해당하는
+        데이터 필드(BBUCLE_ROAD → bbucleRoadData, CINEMA → cinemaData)만 반영된다.
       properties:
         bbucleRoadData:
           $ref: '#/components/schemas/AdminPlaceSpecialAccessibilityBbucleRoadDataDto'
+        cinemaData:
+          $ref: '#/components/schemas/AdminCinemaAccessibilityDto'
+          nullable: true
 
     AdminToiletAccessibilityDto:
       type: object

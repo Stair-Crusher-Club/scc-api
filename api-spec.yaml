@@ -1829,6 +1829,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/GetBbucleRoadPageResponseDto'
 
+  /getCinemaAccessibility:
+    post:
+      summary: 영화관 장소의 접근성 상세 정보를 조회한다.
+      description: |
+        특수 접근성 타입이 CINEMA 인 장소(PlaceSpecialAccessibilityDto.accessibilityType ==
+        CINEMA)의 상세 정보. 영화관 상세 화면(홈/도착/매표·팝콘/상영관/화장실/정복자 탭)에 쓰인다.
+        해당 장소에 CINEMA 특수 접근성이 없으면 404.
+      operationId: getCinemaAccessibility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetCinemaAccessibilityRequestDto'
+      responses:
+        '200':
+          description: 영화관 접근성 상세 조회 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CinemaAccessibilityDto'
+
   /validateUserProfile:
     post:
       summary: 유저 프로필 정보의 유효성을 검사한다.
@@ -4041,6 +4063,7 @@ components:
         - ATTRACTION
         - HOSPITAL
         - PHARMACY
+        - CINEMA # 영화관
 
     ExternalAccessibility:
       type: object
@@ -6418,9 +6441,10 @@ components:
             $ref: '#/components/schemas/HomePopupDto'
         quickAction:
           $ref: '#/components/schemas/HomeQuickActionDto'
-          nullable: true
-          description:
-            홈 quick action 영역에 노출할 항목들. 노출할 게 없으면 null.
+          description: |
+            홈 quick action 영역에 노출할 항목들. 서버는 항상 non-null 로 내려준다
+            (노출할 게 없으면 challenge=null, cards=[]). 예전엔 '노출할 게 없으면 null'
+            이었으나, 구버전 앱은 quickAction?.challenge 로만 읽으므로 non-null 이어도 동작이 같다.
         needsMarketingPushAgreementConfirmation:
           type: boolean
           description:
@@ -6432,18 +6456,32 @@ components:
         - announcements
         - recommendedContents
         - homePopups
+        - quickAction
         - needsMarketingPushAgreementConfirmation
 
     HomeQuickActionDto:
       description: |
-        홈 quick action 영역. 지금은 정복하기 진척 카드 하나뿐이지만, 이 영역에 노출되는
-        항목이 늘어날 수 있어 래퍼를 둔다.
+        홈 quick action 영역. 노출 순서는 조회하기/등록하기(앱 고정) → challenge → cards.
       type: object
       properties:
         challenge:
           $ref: '#/components/schemas/HomeQuickActionChallengeDto'
           nullable: true
-          description: 정복하기 진척 카드. 조건에 맞는 챌린지가 없으면 null.
+          description:
+            정복하기 진척 카드. 조건에 맞는 챌린지가 없으면 null. 정복 완료된
+            챌린지는 선정에서 제외된다 — 완료 카드는 cards 로 전체 유저에게
+            나간다.
+        cards:
+          type: array
+          description: |
+            홈 quick action 통이미지 카드(예: 올리브영/CGV 정복 완료 카드). 로그인 여부와 무관하게
+            전체 유저에게 내려준다. 배너 테이블의 QUICK_ACTION 타입 배너 중 노출 기간 안인 것을
+            displayOrder 오름차순으로. 없으면 []. 탭 시 clickPageUrl 로 이동(메인 배너와 같은 처리 —
+            앱 딥링크면 앱 화면, 아니면 웹뷰).
+          items:
+            $ref: '#/components/schemas/HomeBannerDto'
+      required:
+        - cards
 
     HomeQuickActionChallengeDto:
       description: |
@@ -6477,11 +6515,12 @@ components:
             요청의 currentLocation 반경 안에 이 목록의 미정복 장소가 남아
             있는지. 홈 툴팁 노출 조건. currentLocation 이 없으면 false.
         completedCardImageUrl:
+          deprecated: true
           type: string
           nullable: true
-          description:
-            정복 완료 상태의 홈 카드 통이미지 URL. 있으면 완료 상태에서 이
-            이미지를 카드로 보여준다. 없으면 기존 텍스트 카드.
+          description: |
+            deprecated — 항상 null. 정복 완료 카드는 HomeQuickActionDto.cards(QUICK_ACTION 배너)로
+            전체 유저에게 내려간다. 구버전 앱 호환용으로 필드만 남긴다.
       required:
         - challengeId
         - displayName
@@ -6585,8 +6624,15 @@ components:
           type: string
           enum:
             - BBUCLE_ROAD
+            - CINEMA
         bbucleRoadData:
           $ref: '#/components/schemas/BbucleRoadAccessibilityDto'
+        cinemaData:
+          $ref: '#/components/schemas/CinemaAccessibilitySummaryDto'
+          nullable: true
+          description:
+            accessibilityType == CINEMA 일 때만 채워진다. 상세는
+            getCinemaAccessibility 로 조회.
       required:
         - accessibilityType
 
@@ -6609,6 +6655,253 @@ components:
         - bbucleRoadType
         - bbucleRoadUrl
         - thumbnailImageUrl
+
+    GetCinemaAccessibilityRequestDto:
+      type: object
+      properties:
+        placeId:
+          type: string
+      required:
+        - placeId
+
+    CinemaAccessibilitySummaryDto:
+      type: object
+      description:
+        영화관 접근성 요약 (목록 카드·지도용). 서버가 CinemaAccessibilityDto
+        원본에서 계산한다.
+      properties:
+        floorText:
+          type: string
+          description:
+            '영화관 층 표기 (예: 6~7층). 카드 부제 "자치구 · floorText".'
+        cardTags:
+          type: array
+          description: '목록 카드 태그 (예: 접근 쉬움, 휠체어석 뒷줄)'
+          items:
+            type: string
+        thumbnailImageUrls:
+          type: array
+          description: heroImages 앞 3장의 url
+          items:
+            type: string
+        seatPositions:
+          type: array
+          description: screens 의 seatPosition 집합 (중복 제거)
+          items:
+            $ref: '#/components/schemas/CinemaSeatPositionDto'
+      required:
+        - floorText
+        - cardTags
+        - thumbnailImageUrls
+        - seatPositions
+
+    CinemaAccessibilityDto:
+      type: object
+      description: 영화관 접근성 상세 정보. 서버 저장소(JSONB) 원본과 1:1.
+      properties:
+        floorText:
+          type: string
+          description: '영화관 층 표기 (예: 6~7층). 카드 부제·상세 상단 부제.'
+        summaryLines:
+          type: array
+          description: 상세 상단 '접근성 요약' 불릿
+          items:
+            type: string
+        heroImages:
+          type: array
+          description: 상세 상단 가로 사진 캐러셀
+          items:
+            $ref: '#/components/schemas/CinemaImageDto'
+        ticketingUrl:
+          type: string
+          nullable: true
+          description: "'가게정보 > CGV 예매하러 가기' 링크"
+        cardTags:
+          type: array
+          description: 목록 카드 태그
+          items:
+            type: string
+        sections:
+          type: array
+          description: 탭별 본문 섹션. 같은 tab 안에서는 배열 순서대로 그린다.
+          items:
+            $ref: '#/components/schemas/CinemaSectionDto'
+        tabSummaries:
+          type: array
+          description: 홈 탭의 파트별 요약 카드
+          items:
+            $ref: '#/components/schemas/CinemaTabSummaryDto'
+        screens:
+          type: array
+          description: 상영관별 휠체어석
+          items:
+            $ref: '#/components/schemas/CinemaScreenDto'
+        crushers:
+          type: array
+          description: 정복자 탭 닉네임 목록
+          items:
+            type: string
+      required:
+        - floorText
+        - summaryLines
+        - heroImages
+        - cardTags
+        - sections
+        - tabSummaries
+        - screens
+        - crushers
+
+    CinemaImageDto:
+      type: object
+      properties:
+        url:
+          type: string
+        caption:
+          type: string
+          nullable: true
+      required:
+        - url
+
+    CinemaTabDto:
+      type: string
+      description: 영화관 상세 탭 (홈·정복자 탭은 데이터 구분이 없어 제외)
+      enum:
+        - ARRIVAL # 도착
+        - TICKETING # 매표·팝콘
+        - SCREEN # 상영관
+        - RESTROOM # 화장실
+
+    CinemaSectionDto:
+      type: object
+      properties:
+        tab:
+          $ref: '#/components/schemas/CinemaTabDto'
+        title:
+          type: string
+        updatedDate:
+          type: string
+          nullable: true
+          description: 정보 갱신일 (yyyy-MM-dd)
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/CinemaImageDto'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CinemaRowDto'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/CinemaNoteDto'
+      required:
+        - tab
+        - title
+        - images
+        - rows
+        - notes
+
+    CinemaRowDto:
+      type: object
+      description: 키-값 한 줄
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+      required:
+        - label
+        - value
+
+    CinemaNoteDto:
+      type: object
+      description: 회색 박스 메모 (작성자·날짜)
+      properties:
+        text:
+          type: string
+        author:
+          type: string
+          nullable: true
+        date:
+          type: string
+          nullable: true
+          description: yyyy-MM-dd
+      required:
+        - text
+
+    CinemaTabSummaryDto:
+      type: object
+      description: 홈 탭의 파트별 요약 카드. 'OO 정보 더보기' 는 tab 으로 이동.
+      properties:
+        tab:
+          $ref: '#/components/schemas/CinemaTabDto'
+        updatedDate:
+          type: string
+          nullable: true
+          description: yyyy-MM-dd
+        imageUrl:
+          type: string
+          nullable: true
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CinemaRowDto'
+      required:
+        - tab
+        - rows
+
+    CinemaScreenDto:
+      type: object
+      description: 상영관 하나의 휠체어석 정보
+      properties:
+        name:
+          type: string
+          description: '상영관 이름 (예: 1관)'
+        floor:
+          type: string
+          nullable: true
+          description: '상영관 층 (예: 6층)'
+        seatPosition:
+          $ref: '#/components/schemas/CinemaSeatPositionDto'
+        seatText:
+          type: string
+          description: '휠체어석 위치 설명 원문 (예: 맨 뒷줄 H열)'
+        seatCount:
+          type: integer
+          format: int32
+          nullable: true
+          description: 총 좌석 수
+        images:
+          type: array
+          description: 좌석 배치도 / 휠체어석 시야 사진
+          items:
+            $ref: '#/components/schemas/CinemaImageDto'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/CinemaNoteDto'
+        updatedDate:
+          type: string
+          nullable: true
+          description: yyyy-MM-dd
+      required:
+        - name
+        - seatPosition
+        - seatText
+        - images
+        - notes
+
+    CinemaSeatPositionDto:
+      type: string
+      description: 상영관 휠체어석 위치
+      enum:
+        - FRONTMOST # 맨 앞줄
+        - FRONT # 앞쪽
+        - MIDDLE # 중간
+        - BACK # 뒤쪽
+        - BACKMOST # 맨 뒷줄
+        - NONE # 휠체어석 없음
+        - UNKNOWN # 미확인
 
     ReportAccessibilityResponseDto:
       type: object
