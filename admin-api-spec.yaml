@@ -30,6 +30,7 @@ tags:
   - name: place-accessibility-suggestion
   - name: experiment
   - name: place-special-accessibility
+  - name: user
 
 paths:
   /login:
@@ -2353,6 +2354,33 @@ paths:
         '200':
           description: 성공
           $ref: '#/components/responses/NoContent'
+
+  /users/{userId}/delete:
+    post:
+      tags:
+        - user
+      summary: 회원을 탈퇴시킨다. (개인정보 문의로 받은 탈퇴 요청 처리용)
+      description: |
+        앱의 탈퇴(/deleteUser)와 같은 처리를 운영자가 대신 한다.
+        - 회원 계정·프로필을 탈퇴 상태로 바꾸고 프로필의 이메일·전화번호를 지운다.
+        - 카카오 연결 끊기(unlink) / 애플 토큰 철회(revoke)를 서버에서 호출하고, 로그인 연동 정보를 지운다.
+        이미 탈퇴한 회원이어도 호출할 수 있다 — 탈퇴 시각은 바꾸지 않고, 남아 있는 로그인 연동만 정리한다.
+        카카오에서 이미 끊긴 연결(-101)은 성공으로 본다.
+        닉네임 익명화 등 추가 파기는 이 API 범위 밖이다.
+      operationId: adminDeleteUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 탈퇴 처리 결과
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDeleteUserResponseDto'
 
 components:
   # Reusable schemas (data models)
@@ -5521,6 +5549,49 @@ components:
             $ref: '#/components/schemas/AdminExperimentAssignmentDto'
       required:
         - items
+
+    AdminDeleteUserResponseDto:
+      type: object
+      properties:
+        userId:
+          type: string
+        wasAlreadyDeleted:
+          type: boolean
+          description: 호출 전에 이미 탈퇴 상태였는지
+        disconnectedLogins:
+          type: array
+          description:
+            지운 로그인 연동 목록. 비어 있으면 남아 있던 연동이 없었던 것이다.
+          items:
+            $ref: '#/components/schemas/AdminDisconnectedUserLoginDto'
+      required:
+        - userId
+        - wasAlreadyDeleted
+        - disconnectedLogins
+
+    AdminDisconnectedUserLoginDto:
+      type: object
+      properties:
+        authProviderType:
+          $ref: '#/components/schemas/AdminUserAuthProviderTypeDto'
+        externalId:
+          type: string
+          description: 카카오/애플 쪽 회원 번호
+        isExternalConnectionRevoked:
+          type: boolean
+          description: |
+            카카오 연결 끊기 / 애플 토큰 철회가 성공했는지 (카카오에서 이미 끊긴 경우도 true).
+            false 여도 우리 쪽 로그인 연동 정보는 지워졌다 — 카카오는 externalId 로 개발자가 다시 끊을 수 있다.
+      required:
+        - authProviderType
+        - externalId
+        - isExternalConnectionRevoked
+
+    AdminUserAuthProviderTypeDto:
+      type: string
+      enum:
+        - KAKAO
+        - APPLE
 
     AdminUpdateExperimentAssignmentRequestDto:
       type: object
