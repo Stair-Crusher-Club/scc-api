@@ -5560,7 +5560,8 @@ components:
           description: 호출 전에 이미 탈퇴 상태였는지
         disconnectedLogins:
           type: array
-          description: 지운 로그인 연동 목록. 비어 있으면 남아 있던 연동이 없었던 것이다.
+          description:
+            지운 로그인 연동 목록. 비어 있으면 남아 있던 연동이 없었던 것이다.
           items:
             $ref: '#/components/schemas/AdminDisconnectedUserLoginDto'
       required:
